@@ -12,7 +12,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { CustomCursor } from "@/components/motion/CustomCursor";
 import { PageTransition } from "@/components/motion/PageTransition";
-import { DottedCanvas, InfoCard, TextCard } from "@/components/collage";
+import { DottedCanvas } from "@/components/collage";
 import { Navigation } from "@/components/layout/Navigation";
 import { Footer } from "@/components/sections/Footer";
 import {
@@ -44,11 +44,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const image = safeHref(found?.cover_url || found?.thumbnail_url);
 
   return {
-    title: `${title} · Playground BWORIEY`,
+    title: `${title} · bworiey`,
     description: desc,
     alternates: { canonical: `${origin(bundle.settings)}/projects/${slug}` },
     openGraph: {
-      title: `${title} · BWORIEY`,
+      title: `${title} · bworiey`,
       description: desc,
       ...(image ? { images: [image] } : {}),
     },
@@ -116,16 +116,37 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   if (!project) notFound();
 
-  const currentIdx = defaultMotorsportProjects.findIndex((p) => p.id === project.id);
+  // Build a unified pool: DB projects (as lightweight nav items) + fallback defaults for any not in DB
+  const dbSlugs = new Set(rawProjects.map((p) => text(p.slug) || text(p.id)));
+  const dbNavItems: MotorsportProjectItem[] = rawProjects.map((p) => ({
+    id: text(p.slug) || text(p.id) || "",
+    number: "01",
+    title: text(p.title) || "Proyek",
+    subtitle: text(p.subtitle) || undefined,
+    category: text(p.category) || "Web Development",
+    year: p.created_at ? String(p.created_at).slice(0, 4) : "2024",
+    role: text(p.role) || "Software Engineer",
+    summary: text(p.summary) || text(p.description) || "",
+    description: text(p.description) || text(p.summary) || "",
+    technologies: [],
+    cover_url: safeHref(p.cover_url || p.thumbnail_url) || null,
+    project_url: safeHref(p.project_url) || null,
+    repository_url: safeHref(p.repository_url) || null,
+    case_study: undefined,
+  }));
+  const extraFallbacks = defaultMotorsportProjects.filter((p) => !dbSlugs.has(p.id));
+  const allProjects: MotorsportProjectItem[] = [...dbNavItems, ...extraFallbacks];
+
+  const currentIdx = allProjects.findIndex((p) => p.id === project.id);
   const prevProject =
     currentIdx > 0
-      ? defaultMotorsportProjects[currentIdx - 1]
-      : defaultMotorsportProjects[defaultMotorsportProjects.length - 1];
+      ? allProjects[currentIdx - 1]
+      : allProjects[allProjects.length - 1];
   const nextProject =
-    currentIdx >= 0 && currentIdx < defaultMotorsportProjects.length - 1
-      ? defaultMotorsportProjects[currentIdx + 1]
-      : defaultMotorsportProjects[0];
-  const related = defaultMotorsportProjects.filter((p) => p.id !== project.id).slice(0, 3);
+    currentIdx >= 0 && currentIdx < allProjects.length - 1
+      ? allProjects[currentIdx + 1]
+      : allProjects[0];
+  const related = allProjects.filter((p) => p.id !== project.id).slice(0, 3);
   const ownerName =
     text(bundle.profile?.full_name) || text(bundle.settings.owner_name) || "Taufik Raihandani";
   const ownerEmail = text(bundle.settings.owner_email) || "raihandani270204@gmail.com";

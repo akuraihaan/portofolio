@@ -4,7 +4,7 @@ import { AdminShellClient } from "@/components/admin-editorial/AdminShellClient"
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Admin Workspace · BWORIEY",
+  title: "Admin Workspace · bworiey",
   robots: { index: false, follow: false },
 };
 

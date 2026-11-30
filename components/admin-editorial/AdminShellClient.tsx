@@ -162,6 +162,10 @@ export function AdminShellClient({
     if (pathname.startsWith("/admin/history")) return { title: "Riwayat Konten & Tempat Sampah", breadcrumbs: ["Admin", "Sistem", "Riwayat"] };
     if (pathname.startsWith("/admin/analytics")) return { title: "Analitik Portofolio", breadcrumbs: ["Admin", "Sistem", "Analitik"] };
     if (pathname.startsWith("/admin/account-security")) return { title: "Keamanan Akun (2FA)", breadcrumbs: ["Admin", "Sistem", "Keamanan"] };
+    if (pathname.startsWith("/admin/sections")) return { title: "Website Builder", breadcrumbs: ["Admin", "Builder", "Sections"] };
+    if (pathname.startsWith("/admin/articles")) return { title: "Articles & Riset", breadcrumbs: ["Admin", "Konten", "Articles"] };
+    if (pathname.startsWith("/admin/navigation")) return { title: "Navigation Manager", breadcrumbs: ["Admin", "Sistem", "Navigasi"] };
+    if (pathname.startsWith("/admin/users")) return { title: "User & Access Management", breadcrumbs: ["Admin", "Sistem", "Users"] };
     return { title: "Studio Konten", breadcrumbs: ["Admin", "Studio"] };
   };
 
@@ -196,7 +200,7 @@ export function AdminShellClient({
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-black text-base tracking-tight text-[#171816] dark:text-[#F4F3EE] leading-none">
-                  BWORIEY
+                  bworiey
                 </span>
                 <span className="font-pixel text-[8px] text-[#777970] dark:text-[#A1A49A] tracking-wider uppercase mt-1">
                   CMS WORKBENCH

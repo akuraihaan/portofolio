@@ -141,7 +141,7 @@ export default async function Dashboard() {
             Selamat datang, {actor.profile.full_name || "Taufik Raihandani"}
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[#777970] dark:text-[#A1A49A] max-w-2xl leading-relaxed">
-            Kelola seluruh konten portofolio BWORIEY secara dinamis. Simpan revisi sebagai draf privat, lalu terbitkan secara instan ke website publik tanpa perlu redeploy.
+            Kelola seluruh konten portofolio bworiey secara dinamis. Simpan revisi sebagai draf privat, lalu terbitkan secara instan ke website publik tanpa perlu redeploy.
           </p>
         </div>
 
