@@ -241,7 +241,7 @@ export default async function ModulePage({ params, searchParams }: Props) {
         <div>
           <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-forest dark:text-lime uppercase tracking-widest mb-1">
             <span>MODUL</span>
-            <span>//</span>
+            <span>{"//"}</span>
             <span>{key.toUpperCase()}</span>
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-charcoal dark:text-white tracking-tight">

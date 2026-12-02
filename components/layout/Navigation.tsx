@@ -2,26 +2,34 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
 import { EASINGS, SPRINGS, staggerContainer, staggerItem } from "../motion/MotionSystem";
 import { useMotionContext } from "../motion/MotionProvider";
+import type { CmsNavItem } from "@/lib/portfolio-mappers";
 
-const NAV_ITEMS = [
-  { id: "about", label: "Tentang" },
-  { id: "playground", label: "Proyek" },
-  { id: "skills", label: "Keahlian" },
-  { id: "experience", label: "Pengalaman" },
-  { id: "certificates", label: "Sertifikat" },
-  { id: "contact", label: "Kontak" },
+const DEFAULT_NAV_ITEMS: CmsNavItem[] = [
+  { id: "about", label: "Tentang", href: "/#about", sectionKey: "about" },
+  { id: "projects", label: "Proyek", href: "/projects", sectionKey: "projects" },
+  { id: "skills", label: "Keahlian", href: "/#skills", sectionKey: "skills" },
+  { id: "experience", label: "Pengalaman", href: "/#experience", sectionKey: "experiences" },
+  { id: "certificates", label: "Sertifikat", href: "/#certificates", sectionKey: "certificates" },
+  { id: "contact", label: "Kontak", href: "/#contact", sectionKey: "contact" },
 ];
 
-export function Navigation() {
+interface NavigationProps {
+  items?: CmsNavItem[];
+  siteName?: string;
+}
+
+export function Navigation({ items, siteName = "bworiey" }: NavigationProps) {
+  const navItems = items && items.length > 0 ? items : DEFAULT_NAV_ITEMS;
   const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const prefersReduced = useReducedMotion();
   const { setCursor, resetCursor } = useMotionContext();
   const isHome = pathname === "/";
@@ -30,7 +38,10 @@ export function Navigation() {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
       if (!isHome) return;
-      const ids = ["hero", ...NAV_ITEMS.map((n) => n.id)];
+      const hashIds = navItems
+        .map((n) => (n.href.includes("#") ? n.href.split("#")[1] : ""))
+        .filter(Boolean);
+      const ids = ["hero", ...hashIds];
       const pos = window.scrollY + 220;
       for (let i = ids.length - 1; i >= 0; i--) {
         const el = document.getElementById(ids[i]);
@@ -42,7 +53,7 @@ export function Navigation() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+  }, [isHome, navItems]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -51,20 +62,42 @@ export function Navigation() {
     };
   }, [menuOpen]);
 
-  const navigateTo = (id: string) => {
+  const handleItemClick = (item: CmsNavItem) => {
     setMenuOpen(false);
-    if (!isHome) {
-      window.location.href = `/#${id}`;
+    if (item.target === "_blank") {
+      window.open(item.href, "_blank", "noopener,noreferrer");
       return;
     }
-    setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }, 80);
+
+    if (item.href.startsWith("/#") || item.href.startsWith("#")) {
+      const targetId = item.href.replace(/^\/?#/, "");
+      if (isHome) {
+        setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+        }, 80);
+        return;
+      }
+      router.push(`/#${targetId}`);
+      return;
+    }
+
+    router.push(item.href);
+  };
+
+  const isItemActive = (item: CmsNavItem): boolean => {
+    if (!item.href.includes("#")) {
+      return pathname === item.href || pathname.startsWith(`${item.href}/`);
+    }
+    if (isHome) {
+      const hash = item.href.split("#")[1];
+      return active === hash;
+    }
+    return false;
   };
 
   return (
     <>
-      {/* Floating Navigation Bar — transitions from transparent top bar to crisp floating bar on scroll */}
+      {/* Floating Navigation Bar */}
       <header
         className={`sticky top-0 z-40 w-full transition-all duration-300 px-6 sm:px-8 ${
           scrolled ? "pt-3 pb-2" : "py-6"
@@ -85,7 +118,7 @@ export function Navigation() {
             className="inline-flex items-baseline gap-2 group focus:outline-none"
           >
             <span className="font-editorial italic text-2xl sm:text-3xl text-[#000000] dark:text-[#FAF8F5] tracking-tight">
-              bworiey
+              {siteName.toLowerCase()}
             </span>
             <span className="w-2 h-2 rounded-full bg-[#F05A28] inline-block group-hover:scale-125 transition-transform" />
           </Link>
@@ -95,23 +128,23 @@ export function Navigation() {
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-6"
           >
-            {NAV_ITEMS.map((item) => {
-              const isActive = isHome && active === item.id;
+            {navItems.map((item) => {
+              const itemActive = isItemActive(item);
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => navigateTo(item.id)}
+                  onClick={() => handleItemClick(item)}
                   onMouseEnter={() => setCursor({ active: true, variant: "hover" })}
                   onMouseLeave={resetCursor}
                   className={`relative font-mono text-xs uppercase tracking-[0.02em] py-1 cursor-pointer transition-colors focus:outline-none ${
-                    isActive
+                    itemActive
                       ? "text-[#F05A28]"
                       : "text-[#000000]/80 dark:text-[#FAF8F5]/80 hover:text-[#F05A28]"
                   }`}
                 >
                   {item.label}
-                  {isActive && (
+                  {itemActive && (
                     <motion.span
                       layoutId="pgNavIndicator"
                       transition={SPRINGS.snappy}
@@ -135,14 +168,12 @@ export function Navigation() {
           </nav>
 
           {/* Mobile Controls */}
-          <div className="flex md:hidden items-center gap-3">
+          <div className="flex md:hidden items-center gap-2">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("bworiey:open-cmd"))}
-              onMouseEnter={() => setCursor({ active: true, text: "CMD", variant: "hover" })}
-              onMouseLeave={resetCursor}
-              aria-label="Buka Command Palette"
-              className="px-2.5 py-1 rounded-[0.4rem] border border-[#000000]/20 dark:border-[#FAF8F5]/20 font-mono text-[11px] text-[#000000]/70 dark:text-[#FAF8F5]/70 hover:border-[#F05A28] hover:text-[#F05A28] cursor-pointer transition-colors"
+              aria-label="Search Command Palette"
+              className="px-2.5 py-1.5 rounded-[0.4rem] border border-[#000000]/20 dark:border-[#FAF8F5]/20 font-mono text-[11px] text-[#000000]/80 dark:text-[#FAF8F5]/80"
             >
               ⌘K
             </button>
@@ -185,7 +216,7 @@ export function Navigation() {
           >
             <div className="flex items-center justify-between">
               <span className="font-editorial italic text-2xl text-[#FAF8F5]">
-                bworiey
+                {siteName.toLowerCase()}
               </span>
               <button
                 type="button"
@@ -203,11 +234,11 @@ export function Navigation() {
               className="flex flex-col gap-3"
               aria-label="Mobile Navigation"
             >
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <motion.button
                   key={item.id}
                   variants={staggerItem}
-                  onClick={() => navigateTo(item.id)}
+                  onClick={() => handleItemClick(item)}
                   className="text-left font-editorial italic text-4xl text-[#FAF8F5] hover:text-[#F05A28] py-1.5 border-b border-[#FAF8F5]/15 transition-colors cursor-pointer"
                 >
                   {item.label}

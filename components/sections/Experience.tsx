@@ -17,14 +17,35 @@ import {
   defaultMotorsportExperiences,
   type MotorsportExperienceRecord,
 } from "../motorsport/MotorsportExperience";
+import type { CmsEducationRecord } from "@/lib/portfolio-mappers";
 
 interface ExperienceProps {
   experiences?: MotorsportExperienceRecord[];
+  educations?: CmsEducationRecord[];
 }
+
+const DEFAULT_EDUCATIONS: CmsEducationRecord[] = [
+  {
+    id: "edu-ulm",
+    institution: "Universitas Lambung Mangkurat (ULM)",
+    degree: "S1 Pendidikan Komputer",
+    fieldOfStudy: "Pendidikan Komputer",
+    location: "Banjarmasin",
+    period: "2022 – 2026",
+    isCurrent: true,
+    description:
+      "Skripsi: \"Penerapan Learning Analytics pada Web Pembelajaran Interaktif Materi Framework Tailwind CSS Dasar\" — divalidasi dengan predikat 'Sangat Layak'.",
+    achievements: ["IPK 3.54 / 4.00 (Magna Cum Laude)"],
+    logoUrl: null,
+  },
+];
 
 export function Experience({
   experiences = defaultMotorsportExperiences,
+  educations,
 }: ExperienceProps) {
+  const activeEducations =
+    educations && educations.length > 0 ? educations : DEFAULT_EDUCATIONS;
   const [expandedId, setExpandedId] = useState<string | null>(experiences[0]?.id ?? null);
   const prefersReduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
@@ -55,28 +76,45 @@ export function Experience({
         </h2>
       </div>
 
-      {/* Education Editorial Card */}
-      <div className="mb-14">
-        <TextCard rotate={-1} mobileRotate={-1} foldedCorner className="max-w-4xl">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 pb-4 border-b border-[#000000]/15">
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-[#F05A28] mb-1">
-                <GraduationCap className="w-4 h-4" />
-                <span>EDUCATION · S1 PENDIDIKAN KOMPUTER</span>
+      {/* Education Editorial Cards (CMS-backed) */}
+      <div className="mb-14 space-y-6">
+        {activeEducations.map((edu, idx) => (
+          <TextCard
+            key={edu.id}
+            rotate={idx % 2 === 0 ? -1 : 1}
+            mobileRotate={-0.5}
+            foldedCorner
+            className="max-w-4xl"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 pb-4 border-b border-[#000000]/15">
+              <div>
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-[#F05A28] mb-1">
+                  <GraduationCap className="w-4 h-4" />
+                  <span>
+                    EDUCATION · {edu.degree}
+                    {edu.fieldOfStudy ? ` (${edu.fieldOfStudy})` : ""}
+                  </span>
+                </div>
+                <h3 className="font-editorial text-2xl sm:text-3xl text-[#000000]">
+                  {edu.institution}
+                </h3>
               </div>
-              <h3 className="font-editorial text-2xl sm:text-3xl text-[#000000]">
-                Universitas Lambung Mangkurat (ULM)
-              </h3>
+              <div className="font-mono text-xs text-[#000000]/80 sm:text-right">
+                <div>{edu.period}</div>
+                {edu.achievements[0] ? (
+                  <div className="text-[#F05A28] font-medium">{edu.achievements[0]}</div>
+                ) : (
+                  <div className="text-[#000000]/65">{edu.location}</div>
+                )}
+              </div>
             </div>
-            <div className="font-mono text-xs text-[#000000]/80 sm:text-right">
-              <div>2022 – 2026</div>
-              <div className="text-[#F05A28] font-medium">IPK 3.54 / 4.00 (Magna Cum Laude)</div>
-            </div>
-          </div>
-          <p className="font-body-editorial text-sm text-[#000000]/85 pt-4">
-            <strong>Skripsi:</strong> &ldquo;Penerapan Learning Analytics pada Web Pembelajaran Interaktif Materi Framework Tailwind CSS Dasar&rdquo; — divalidasi dengan predikat &lsquo;Sangat Layak&rsquo;.
-          </p>
-        </TextCard>
+            {edu.description && (
+              <p className="font-body-editorial text-sm text-[#000000]/85 pt-4">
+                {edu.description}
+              </p>
+            )}
+          </TextCard>
+        ))}
       </div>
 
       {/* Informal Editorial Timeline */}

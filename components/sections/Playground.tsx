@@ -90,12 +90,21 @@ export function Playground({ projects = defaultMotorsportProjects }: PlaygroundP
           </p>
         </div>
 
-        {/* Search & Sticker */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        {/* Search & Sticker + All Projects Link */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <Link
+            href="/projects"
+            onMouseEnter={() => setCursor({ active: true, text: "SHOWCASE", variant: "project" })}
+            onMouseLeave={resetCursor}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[0.5rem] bg-[#1A1917] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#1A1917] font-mono text-[11px] uppercase tracking-wider hover:bg-[#F05A28] hover:text-[#FAF8F5] transition-colors"
+          >
+            <span>FULL SHOWCASE</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
           <Sticker tone="peach" rotate={4} className="px-3 py-1.5 font-mono text-[11px] uppercase">
             {filtered.length} WORKS
           </Sticker>
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#000000]/50 dark:text-[#FAF8F5]/50" />
             <input
               type="text"
@@ -226,10 +235,22 @@ export function Playground({ projects = defaultMotorsportProjects }: PlaygroundP
                       className="w-full h-full"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#1A1917] text-[#FAF8F5]">
-                      <Layers className="w-7 h-7 text-[#F05A28] mb-2" />
-                      <span className="font-mono text-xs uppercase tracking-wider text-[#FAF8F5]/70">
-                        {project.title}
+                    <div className="w-full h-full flex flex-col justify-between p-6 bg-[#1A1917] text-[#FAF8F5]">
+                      <div className="flex items-center justify-between font-mono text-[10px] uppercase text-[#C4D94E]">
+                        <span>{project.number} {"//"} CASE STUDY</span>
+                        <span>{project.year}</span>
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase text-[#F05A28] block mb-1">
+                          {project.category}
+                        </span>
+                        <p className="font-editorial text-2xl sm:text-3xl leading-snug text-[#FAF8F5]">
+                          {project.title}
+                        </p>
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#FAF8F5]/65 inline-flex items-center gap-1">
+                        <span>BUKA STUDI KASUS</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#F05A28]" />
                       </span>
                     </div>
                   )}

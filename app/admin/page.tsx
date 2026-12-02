@@ -134,7 +134,7 @@ export default async function Dashboard() {
         <div>
           <div className="flex items-center gap-2 mb-2 font-pixel text-[9px] text-[#171816] dark:text-[#C8F169] tracking-wider uppercase">
             <span>[SYS.WORKBENCH]</span>
-            <span>//</span>
+            <span>{"//"}</span>
             <span>PIXEL_3D_CMS · 2026</span>
           </div>
           <h1 className="font-display font-black text-3xl sm:text-5xl text-[#171816] dark:text-[#F4F3EE] tracking-tight leading-tight">

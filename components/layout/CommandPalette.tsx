@@ -44,8 +44,9 @@ export function CommandPalette({
 
   const sections = useMemo(
     () => [
+      { label: "Full Case Project Showcase", href: "/projects" },
       { label: "Tentang", href: "/#about" },
-      { label: "Proyek", href: "/#playground" },
+      { label: "Proyek (Playground)", href: "/#playground" },
       { label: "Keahlian & Teknologi", href: "/#skills" },
       { label: "Pengalaman & Pendidikan", href: "/#experience" },
       { label: "Sertifikat", href: "/#certificates" },

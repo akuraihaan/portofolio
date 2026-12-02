@@ -72,9 +72,13 @@ export function CaseStudyBuilder({ value, onChange }: CaseStudyBuilderProps) {
 
   const duplicateBlock = (idx: number) => {
     const src = blocks[idx];
+    const uid =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().slice(0, 8)
+        : String(blocks.length + 1);
     const copy: CaseStudyBlock = {
       ...src,
-      id: `blk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      id: `blk_${uid}`,
     };
     const next = [...blocks];
     next.splice(idx + 1, 0, copy);

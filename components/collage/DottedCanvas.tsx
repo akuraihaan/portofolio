@@ -29,16 +29,22 @@ export function DottedCanvas({ children, className = "" }: DottedCanvasProps) {
   const smoothY = useSpring(mouseY, { stiffness: 180, damping: 28, mass: 0.5 });
 
   useEffect(() => {
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    setIsFinePointer(fine);
-    if (!fine || prefersReduced) return;
+    const mq = window.matchMedia("(pointer: fine)");
+    const syncPointer = () => setIsFinePointer(mq.matches);
+    const raf = requestAnimationFrame(syncPointer);
+    if (!mq.matches || prefersReduced) {
+      return () => cancelAnimationFrame(raf);
+    }
 
     const onMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
     };
     window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMove);
+    };
   }, [mouseX, mouseY, prefersReduced]);
 
   const spotlight = useMotionTemplate`radial-gradient(420px circle at ${smoothX}px ${smoothY}px, rgba(240, 90, 40, 0.08), transparent 75%)`;

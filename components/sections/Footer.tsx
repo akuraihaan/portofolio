@@ -6,10 +6,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { AnimatedUnderline } from "../motion/AnimatedUnderline";
 import { EASINGS, DURATION, VIEWPORT_ONCE } from "../motion/MotionSystem";
+import type { CmsSocialLink } from "@/lib/portfolio-mappers";
 
 interface FooterProps {
   ownerName?: string;
   ownerEmail?: string;
+  socialLinks?: CmsSocialLink[];
+  copyrightText?: string;
 }
 
 // Scattered pink & green ASCII sprites for the Dark Digital Garden Footer
@@ -30,18 +33,40 @@ const GARDEN_SPRITES = [
   { art: "✿", color: "#C4D94E", left: "88%", top: "84%" },
 ];
 
-/**
- * Footer — Dark Digital Garden Footer (#1A1917) per DESIGN.md:
- * - Left column: poetic personal statement in large italic serif
- * - Middle column: contact links
- * - Right column: page navigation
- * - Lower area: glowing pink & green ASCII sprite field
- */
 export function Footer({
   ownerName = "Taufik Raihandani",
-  ownerEmail = "raihandani270204@gmail.com",
+  ownerEmail = "taufikraihandani@gmail.com",
+  socialLinks,
+  copyrightText,
 }: FooterProps) {
   const prefersReduced = useReducedMotion();
+
+  const footerSocials =
+    socialLinks && socialLinks.length > 0
+      ? socialLinks.filter((s) => s.showInFooter)
+      : [
+          {
+            id: "github",
+            platform: "github",
+            label: "GitHub",
+            url: "https://github.com/bworiey",
+            openInNewTab: true,
+          },
+          {
+            id: "linkedin",
+            platform: "linkedin",
+            label: "LinkedIn",
+            url: "https://linkedin.com/in/taufik-raihandani",
+            openInNewTab: true,
+          },
+          {
+            id: "instagram",
+            platform: "instagram",
+            label: "Instagram",
+            url: "https://instagram.com/bworiey",
+            openInNewTab: true,
+          },
+        ];
 
   return (
     <footer className="w-full bg-[#1A1917] text-[#FAF8F5] pt-24 pb-12 px-6 sm:px-8 overflow-hidden">
@@ -70,26 +95,25 @@ export function Footer({
               CONTACT
             </span>
             <ul className="space-y-2.5 font-mono text-xs uppercase tracking-[0.03em]">
-              <li>
-                <a href={`mailto:${ownerEmail}`} className="hover:text-[#F05A28] transition-colors">
-                  <AnimatedUnderline color="#F05A28">{ownerEmail}</AnimatedUnderline>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/bworiey" target="_blank" rel="noreferrer" className="hover:text-[#F05A28] transition-colors">
-                  <AnimatedUnderline color="#F05A28">GitHub</AnimatedUnderline>
-                </a>
-              </li>
-              <li>
-                <a href="https://linkedin.com/in/taufik-raihandani" target="_blank" rel="noreferrer" className="hover:text-[#F05A28] transition-colors">
-                  <AnimatedUnderline color="#F05A28">LinkedIn</AnimatedUnderline>
-                </a>
-              </li>
-              <li>
-                <a href="https://instagram.com/bworiey" target="_blank" rel="noreferrer" className="hover:text-[#F05A28] transition-colors">
-                  <AnimatedUnderline color="#F05A28">Instagram</AnimatedUnderline>
-                </a>
-              </li>
+              {ownerEmail && (
+                <li>
+                  <a href={`mailto:${ownerEmail}`} className="hover:text-[#F05A28] transition-colors">
+                    <AnimatedUnderline color="#F05A28">{ownerEmail}</AnimatedUnderline>
+                  </a>
+                </li>
+              )}
+              {footerSocials.map((soc) => (
+                <li key={soc.id}>
+                  <a
+                    href={soc.url}
+                    target={soc.openInNewTab ? "_blank" : undefined}
+                    rel={soc.openInNewTab ? "noreferrer" : undefined}
+                    className="hover:text-[#F05A28] transition-colors"
+                  >
+                    <AnimatedUnderline color="#F05A28">{soc.label}</AnimatedUnderline>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -100,12 +124,14 @@ export function Footer({
             </span>
             <ul className="space-y-2.5 font-mono text-xs uppercase tracking-[0.03em]">
               {[
-                { label: "About", href: "/#about" },
-                { label: "Playground", href: "/#playground" },
-                { label: "Skills", href: "/#skills" },
-                { label: "Experience", href: "/#experience" },
-                { label: "Certificates", href: "/#certificates" },
-                { label: "Contact", href: "/#contact" },
+                { label: "Home", href: "/" },
+                { label: "Projects Showcase", href: "/projects" },
+                { label: "About", href: "/about" },
+                { label: "Experience & Education", href: "/experiences" },
+                { label: "Skills", href: "/skills" },
+                { label: "Certificates", href: "/certificates" },
+                { label: "Contact", href: "/contact" },
+                { label: "Privacy", href: "/privacy" },
                 { label: "Admin CMS", href: "/admin" },
               ].map((nav) => (
                 <li key={nav.label}>
@@ -142,7 +168,7 @@ export function Footer({
 
         {/* Bottom Copyright + Back to Top */}
         <div className="pt-6 border-t border-[#FAF8F5]/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-[#FAF8F5]/55">
-          <span>© {new Date().getFullYear()} bworiey · {ownerName}</span>
+          <span>{copyrightText || `© ${new Date().getFullYear()} bworiey · ${ownerName}`}</span>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

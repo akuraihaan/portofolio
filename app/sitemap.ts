@@ -6,11 +6,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     base = origin(b.settings);
   return [
     { url: base },
+    { url: base + "/about" },
     { url: base + "/privacy" },
     { url: base + "/contact" },
-    ...(b.collections.sections?.data.some((row) => row.section_key === "about")
-      ? [{ url: base + "/about" }]
-      : []),
     ...(b.collections.translations?.data || []).map((row) => ({
       url:
         base +

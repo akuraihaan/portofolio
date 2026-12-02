@@ -142,11 +142,17 @@ export function normalizeCaseStudyBlocks(
     title: string;
     bg: BlockBackground;
   }> = [
-    { key: "background", type: "challenge", title: "Latar Belakang & Masalah", bg: "orange" },
+    { key: "background", type: "overview", title: "Latar Belakang", bg: "default" },
+    { key: "problem", type: "challenge", title: "Tantangan & Masalah", bg: "orange" },
+    { key: "goal", type: "goals", title: "Tujuan Proyek", bg: "peach" },
+    { key: "audience", type: "overview", title: "Target Pengguna", bg: "blue" },
+    { key: "solution", type: "solutions", title: "Solusi yang Dirancang", bg: "peach" },
     { key: "features", type: "features", title: "Fitur & Arsitektur", bg: "default" },
-    { key: "contribution", type: "solutions", title: "Kontribusi Teknis", bg: "peach" },
-    { key: "outcome", type: "overview", title: "Hasil & Dampak", bg: "default" },
-    { key: "process", type: "dev_process", title: "Metodologi", bg: "default" },
+    { key: "process", type: "design_process", title: "Proses & Metodologi", bg: "default" },
+    { key: "decisions", type: "dev_process", title: "Keputusan Teknis", bg: "default" },
+    { key: "contribution", type: "solutions", title: "Kontribusi Pribadi", bg: "peach" },
+    { key: "outcome", type: "overview", title: "Hasil & Dampak", bg: "green" },
+    { key: "lessons", type: "paragraph", title: "Refleksi & Pembelajaran", bg: "default" },
   ];
 
   for (const entry of legacyMap) {
